@@ -15,6 +15,7 @@ import {
 import { historyResponseItems } from "@t3tools/provider-core/server/handoffBudget";
 import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts";
 import {
+  canSuggestPrompt,
   offerablePromptSuggestion,
   PROMPT_SUGGESTION_INSTRUCTION,
 } from "@t3tools/provider-core/server/promptSuggestion";
@@ -3045,10 +3046,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
             nativeThreadId: string,
             nativeTurnId: string,
           ) {
-            if (
-              isDelegatedAppThread(context.input.appThread) ||
-              !(yield* promptSuggestionsEnabled)
-            ) {
+            if (!canSuggestPrompt(context.input) || !(yield* promptSuggestionsEnabled)) {
               return;
             }
             const response = yield* client.raw.request("thread/sample", {
